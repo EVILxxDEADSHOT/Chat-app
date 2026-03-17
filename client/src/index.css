@@ -1,0 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: 124 58 237;
+    --color-primary-light: 167 139 250;
+    --color-accent-ghost: 99 102 241;
+    --color-accent-green: 16 185 129;
+    --color-dark-bg: 15 15 26;
+    --color-dark-surface: 26 26 46;
+    --color-dark-panel: 22 33 62;
+  }
+
+  body {
+    @apply bg-dark-bg text-text-primary font-sans antialiased;
+  }
+  
+  #root {
+    @apply w-full h-full;
+  }
+}
+
+@layer components {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-dark-surface rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-dark-panel;
+  }
+
+  .glass-panel {
+    @apply bg-dark-surface/80 backdrop-blur-md border border-white/5;
+  }
+  
+  .ghost-glow {
+    box-shadow: 0 0 15px rgb(var(--color-accent-ghost) / 0.4);
+  }
+
+  .dashboard-lock {
+    @apply overflow-hidden h-screen w-screen flex;
+  }
+}

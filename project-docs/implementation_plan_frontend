@@ -1,0 +1,149 @@
+# GhostChat Frontend – Implementation Plan
+
+![GhostChat UI Mockup](C:\Users\varad\.gemini\antigravity\brain\44e301c7-deb7-4738-bf80-f5250d91ca20\ghostchat_ui_mockup_1773668439536.png)
+
+React SPA for GhostChat built with Vite, using a deep purple/violet dark theme designed for a modern chat experience targeting young users.
+
+## Design System
+
+**Color Palette:**
+- Background: `#0f0f1a` (near-black with blue tint)
+- Surface: `#1a1a2e` (dark navy)
+- Card/Panel: `#16213e`
+- Primary: `#7c3aed` (violet-600) → active, buttons, highlights
+- Primary Light: `#a78bfa` (violet-400) → hover states
+- Accent Green: `#10b981` (emerald-500) → online status, delivery ticks ✓✓
+- Ghost Mode: `#6366f1` → indigo glow
+- Text Primary: `#f1f5f9`
+- Text Muted: `#94a3b8`
+- Error: `#ef4444`
+
+**Typography:** `Inter` from Google Fonts
+
+**Feel:** Dark glassmorphism cards, smooth micro-animations, mobile-first.
+
+---
+
+## Tech Stack
+
+| Tech | Purpose |
+|---|---|
+| Vite + React | Bundler + framework |
+| React Router v6 | Client-side routing |
+| Zustand | Lightweight global state (auth, chat, sockets) |
+| Axios | HTTP API calls with auth interceptor |
+| Socket.io-client | Real-time communication |
+| `crypto-browserify` / Web Crypto API | Client-side ECDH + AES-256-GCM |
+| `date-fns` | Time formatting |
+| `react-hot-toast` | Toast notifications |
+| `lucide-react` | Icon set |
+
+---
+
+## Folder Structure (`client/src/`)
+
+```
+src/
+├── assets/              # Static assets
+├── components/
+│   ├── auth/
+│   │   ├── LoginForm.jsx
+│   │   └── SignupForm.jsx
+│   ├── chat/
+│   │   ├── ChatWindow.jsx       # Main chat area
+│   │   ├── MessageBubble.jsx    # Individual message
+│   │   ├── MessageInput.jsx     # Input + send + file attach
+│   │   ├── GhostModeToggle.jsx  # Ghost mode switch
+│   │   └── TypingIndicator.jsx  # Animated dots
+│   ├── sidebar/
+│   │   ├── Sidebar.jsx          # Left panel wrapper
+│   │   ├── FriendList.jsx       # DM friend list
+│   │   ├── GroupList.jsx        # Group list
+│   │   └── SearchBar.jsx        # Search friends by ID
+│   ├── notifications/
+│   │   └── NotificationPanel.jsx
+│   ├── groups/
+│   │   ├── CreateGroupModal.jsx
+│   │   └── GroupInfo.jsx
+│   └── common/
+│       ├── Avatar.jsx           # Avatar with online indicator
+│       ├── StatusBadge.jsx      # Online/offline pill
+│       └── Loader.jsx
+├── pages/
+│   ├── LandingPage.jsx
+│   ├── LoginPage.jsx
+│   ├── SignupPage.jsx
+│   ├── DashboardPage.jsx        # Main layout: sidebar + chat
+│   └── ProfilePage.jsx
+├── store/
+│   ├── authStore.js             # JWT, user data
+│   ├── chatStore.js             # Messages, active chat
+│   └── socketStore.js           # Socket instance, online users
+├── hooks/
+│   ├── useSocket.js             # Socket connection lifecycle
+│   └── useEncryption.js         # ECDH key exchange + encrypt/decrypt
+├── api/
+│   └── axios.js                 # Axios instance + interceptors
+│   └── endpoints.js             # All API calls
+├── utils/
+│   └── formatTime.js
+├── App.jsx
+└── main.jsx
+└── index.css                    # Global styles + CSS variables
+```
+
+---
+
+## Pages & Routes
+
+| Route | Page | Access |
+|---|---|---|
+| `/` | LandingPage | Public |
+| `/login` | LoginPage | Public |
+| `/signup` | SignupPage | Public |
+| `/dashboard` | DashboardPage | Private |
+| `/profile` | ProfilePage | Private |
+
+---
+
+## Key Components
+
+### DashboardPage
+- Two-panel layout: left `Sidebar` + right `ChatWindow`
+- Mobile: slides between panels
+- Initializes Socket.io on mount
+
+### Sidebar
+- Tab switcher: **Chats** / **Groups** / **Notifications**
+- Friend list with online dots
+- Unread notification badge
+
+### ChatWindow
+- Message bubbles (sent = right/violet, received = left/dark)
+- Delivery status ticks: `✓` sent, `✓✓` gray = delivered, `✓✓` green = read
+- Ghost Mode: purple glowing bubble, countdown timer on hover
+- Typing indicator (animated dots)
+- Emoji, file attachment, send button in input bar
+
+### Ghost Mode
+- Toggle in MessageInput
+- Ghost messages styled with dashed border + 👻 icon
+- Client auto-hides message after 60 seconds
+
+---
+
+## State Management (Zustand)
+
+**authStore**: `user`, `token`, [login()](file:///c:/CHAT_APP/server/controllers/authController.js#81-143), `logout()`  
+**chatStore**: `activeChat`, `messages`, `groups`, `friends`, `addMessage()`, `updateMessageStatus()`  
+**socketStore**: `socket`, `onlineUsers`, `initSocket()`, `disconnectSocket()`
+
+---
+
+## Verification Plan
+
+1. Run `npm run dev` in `client/` — confirm Vite starts on port 5173
+2. Sign up → verify JWT stored, redirect to dashboard
+3. Send message → verify it appears in chat window + real-time delivery
+4. Toggle ghost mode → verify message disappears after 60s
+5. Open two tabs → verify online status updates
